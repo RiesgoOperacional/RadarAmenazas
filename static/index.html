@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de Amenazas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d14;--panel:#0b1520;--panel2:#0f1c29;--line:#1b2d3d;--ink:#e6eef6;--mute:#7f93a6;--acc:#19c39a;
+--crit:#ff3b5c;--high:#ff8a3d;--med:#f5c542;--low:#4da3ff;--ok:#19c39a;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#7cc7ff}
+.app{display:flex;flex-direction:column;height:100vh;padding:14px;gap:12px}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-size:19px;letter-spacing:-.01em}.brand b span{color:var(--acc)}
+.brand small{display:block;font:600 10px var(--mono);color:var(--mute);letter-spacing:.12em}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;min-height:36px}
+.chip:hover{border-color:#2f4a61}.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chip.org{color:#ff9fc8;border-color:#5a2843;background:#23121c}
+.chip.org img{height:22px;width:auto;border-radius:3px;display:block}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.seg{display:flex;background:#08111a;border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font-weight:600;color:var(--mute)}
+.seg button.on{background:#13a57f;color:#fff}
+.month{font:500 11.5px var(--mono);color:#8fe3c6;border:1px solid #1c4a3d;border-radius:7px;padding:6px 10px;background:#0a1d18}
+.c-crit{color:#ffb3c0;border-color:#5b2230}.c-arch{color:#ffd27a;border-color:#5a4520;background:#1f190c}
+.c-stack{color:#8ff0cf;border-color:#1d4a3c}.c-src{color:#8ff0cf;border-color:#1d4a3c}
+.c-site{color:#ffb38a;border-color:#5a3520;background:#1f140c}
+.c-out{color:#c6b8ff;border-color:#3b3470;background:#16132b}.c-sync{color:#8fd2ff;border-color:#1f4562;background:#0d1b28}
+.status{width:100%;color:var(--mute);font-size:12.5px}.status b{color:var(--ink)}
+.demo{width:100%;font-size:12.5px;color:#ffd27a;background:#1f190c;border:1px solid #5a4520;border-radius:8px;padding:7px 10px}
+main{flex:1;position:relative;background:radial-gradient(ellipse at 50% 45%,#0e1e2b 0%,#08111a 60%,#060b11 100%);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#cv:active{cursor:grabbing}
+.tl{position:absolute;left:14px;top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.live{font:700 12px var(--mono);letter-spacing:.1em;display:flex;align-items:center;gap:8px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:p 1.6s infinite}
+.live em{font-style:normal;font-size:10.5px;background:#0f3a2e;color:#8ff0cf;padding:2px 6px;border-radius:4px}
+@keyframes p{50%{opacity:.35}}
+.tr{position:absolute;right:14px;top:14px}
+.globe{background:#5fb79b;color:#062018;border:0}
+.rail{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.rail button{width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:#0b1520;display:grid;place-items:center;color:#b9c9d8}
+.rail button.on{border-color:var(--acc);color:var(--acc)}
+.rail svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.svc{position:absolute;right:68px;top:42%;transform:translateY(-50%);width:min(292px,44%);background:#08151cee;border:1px solid #1f5a4c;border-radius:12px;padding:10px;box-shadow:0 0 28px #19c39a22;z-index:2;cursor:pointer}
+.svc:hover{border-color:#2f8a72}
+.svc .h{display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:8px}
+.svc .h b{font:700 10.5px var(--mono);letter-spacing:.1em;color:#cfe9e0;display:block}
+.svc .h small{font-size:11px;color:var(--mute)}
+.svc .n{font:700 11px var(--mono);border:1px solid #2f8a72;color:#8ff0cf;border-radius:6px;padding:2px 7px}
+.svc .r{display:flex;align-items:center;gap:8px;background:#0b1e25;border:1px solid #17384a;border-radius:8px;padding:7px 9px;margin-top:6px}
+.svc .r .dot{flex:none;box-shadow:0 0 8px currentColor}
+.svc .r div{flex:1;min-width:0}
+.svc .r b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svc .r small{font:700 9.5px var(--mono);color:var(--mute);letter-spacing:.06em}
+.svc .code{flex:none;font:700 10.5px var(--mono);padding:3px 6px;border-radius:4px;background:#0f3a2e;color:#8ff0cf;border:1px solid #1f7a5f}
+.svc .code.bad{background:#3a0f18;color:#ffb3c0;border-color:#7a1f33}.svc .code.na{background:#172430;color:var(--mute);border-color:#24394b}
+@media(max-width:700px){.svc{top:62px;right:8px;transform:none;width:min(230px,60%)}}
+.stats{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;background:#0a131ccc;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;overflow-x:auto;max-width:calc(100% - 28px)}
+.stats div{padding:8px 18px;text-align:center;border-right:1px solid var(--line);flex:none}
+.stats div:last-child{border:0}
+.stats b{display:block;font:700 16px var(--mono)}.stats small{font:700 10.5px var(--mono);letter-spacing:.06em}
+#cards{position:absolute;inset:0;overflow:auto;padding:16px;display:none;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h3{margin:0 0 2px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.cap{font:600 10px var(--mono);color:var(--mute);letter-spacing:.08em}
+.badge{font:700 11px var(--mono);border-radius:6px;padding:2px 7px;color:#fff;flex:none}
+.empty{color:var(--mute);font-size:12.5px;margin-top:6px}
+.al{border-top:1px solid var(--line);padding:9px 0;display:grid;gap:3px}
+.al:first-child{border-top:0}
+.al .t{font-weight:600;font-size:13.5px}
+.al .m{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{font:700 10px var(--mono);padding:2px 6px;border-radius:4px;color:#06121c;text-transform:uppercase}
+.kev{background:#ff3b5c;color:#fff}
+.mini{border:1px solid var(--line);background:#0d1924;border-radius:6px;padding:3px 8px;font-size:11.5px}
+aside{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:#0a131df5;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .25s;display:flex;flex-direction:column;z-index:5}
+aside.open{transform:none}
+aside .hd{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+aside .hd h2{margin:0;font-size:16px;flex:1}
+aside .bd{overflow:auto;padding:6px 16px 16px}
+.x{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:none}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;width:min(980px,96vw);max-height:88vh}
+dialog::backdrop{background:#000a}
+dialog .hd{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+dialog .hd h2{margin:0;font-size:17px;flex:1}
+dialog .bd{padding:14px 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font:600 11px var(--mono);color:var(--mute);padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid #132433;vertical-align:middle}
+input,select,textarea{font:inherit;font-size:14px;background:#08111a;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%}
+textarea{min-height:90px;font:12.5px var(--mono)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.row>label{flex:1 1 160px;font-size:12px;color:var(--mute)}
+.btn{background:#13a57f;border:0;color:#fff;border-radius:8px;padding:9px 16px;font-weight:700;min-height:38px}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#13a57f;color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.app{padding:8px;gap:8px}.bar .chip{padding:6px 9px;font-size:12px}.stats div{padding:6px 10px}.rail{top:auto;bottom:80px;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#0f2a22" stroke="#19c39a" stroke-width="1.5"/><circle cx="17" cy="17" r="9" fill="none" stroke="#19c39a" stroke-opacity=".5"/><path d="M17 17 L28 9" stroke="#19c39a" stroke-width="2"/><circle cx="23" cy="20" r="2.2" fill="#ff3b5c"/></svg>
+      <div><b>Radar<span>Amenazas</span></b><small>THREAT INTELLIGENCE</small></div>
+    </div>
+    <div class="sp"></div>
+    <span class="chip org" id="org">—</span>
+  </header>
+
+  <section class="bar">
+    <div class="seg" role="tablist">
+      <button id="vMap" class="on">Live-Map 3D</button>
+      <button id="vCards">Tarjetas <span id="nCards" class="mini">0</span></button>
+    </div>
+    <span class="month" id="month"></span>
+    <div class="sp"></div>
+    <button class="chip c-crit" data-m="criterios">● Criterios</button>
+    <button class="chip c-arch" data-m="archivo">Archivo</button>
+    <button class="chip c-stack" data-m="stack">Mi Stack</button>
+    <button class="chip c-src" data-m="fuentes">Fuentes Mon</button>
+    <button class="chip c-out" data-m="fuera">Fuera de Stack</button>
+    <button class="chip c-site" data-m="sitios">◎ Sitios</button>
+    <button class="chip c-sync" id="sync">⟳ Sincronizar</button>
+    <div class="status" id="status">Cargando…</div>
+    <div class="demo" id="demo" hidden>Modo demostración: el servidor no respondió, así que se muestran datos de ejemplo. Ejecuta <code>python3 server.py</code> y abre http://localhost:8787 para datos reales.</div>
+  </section>
+
+  <main id="main">
+    <canvas id="cv"></canvas>
+    <div class="tl">
+      <button class="chip" id="telBtn">▮ Telemetría</button>
+      <span class="chip live"><i></i>CIBERAMENAZAS LIVE-MAP <em id="modeLbl">VISTA AÉREA</em></span>
+    </div>
+    <div class="tr"><button class="chip globe" id="globeBtn">Cambiar a globo 3D</button></div>
+    <div class="rail">
+      <button id="rTel" title="Telemetría"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+      <button id="rRot" class="on" title="Rotación automática"><svg viewBox="0 0 24 24"><path d="M12 2v6m0 8v6M2 12h6m8 0h6M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg></button>
+      <button id="rGlobe" title="Globo / vista aérea"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></button>
+      <button id="rIn" title="Acercar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M11 8v6M8 11h6"/></svg></button>
+      <button id="rOut" title="Alejar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M8 11h6"/></svg></button>
+      <button id="rCtr" title="Centrar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+      <button id="rCards" title="Tarjetas"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    </div>
+    <div class="svc" id="svc" role="button" tabindex="0" aria-label="Servicios expuestos" hidden></div>
+    <div class="stats" id="stats"></div>
+    <div id="cards"></div>
+    <aside id="drawer"><div class="hd"><h2 id="dTitle"></h2><button class="x" id="dClose" aria-label="Cerrar">✕</button></div><div class="bd" id="dBody"></div></aside>
+  </main>
+</div>
+
+<dialog id="dlg"><div class="hd"><h2 id="mTitle"></h2><button class="x" onclick="dlg.close()" aria-label="Cerrar">✕</button></div><div class="bd" id="mBody"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const SEV=['bajo','medio','alto','critico'];
+const COL={critico:'#ff3b5c',alto:'#ff8a3d',medio:'#f5c542',bajo:'#4da3ff',none:'#19c39a'};
+const LBL={critico:'CRÍTICO',alto:'ALTO',medio:'MEDIO',bajo:'BAJO'};
+const SZ={critico:1.38,alto:1.2,medio:1.06,bajo:.96,none:.84};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null, DEMO=false, logoSrc=null, logoImg=null, svcOn=false;
+
+/* ---------------- datos de ejemplo (solo si no hay servidor) ---------------- */
+function demoState(){
+  const d=n=>new Date(Date.now()-n*864e5).toISOString();
+  const stack=[["vmware","VMware (vSphere/NSX)",7],["k8s","Kubernetes (K8s)",7],["gcp","Google Cloud (GCP)",7],["docker","Docker",7],["php","PHP",6],["mysql","MySQL",6],["html5","HTML5",6],["cloudflare","Cloudflare",6],["css3","CSS3",6],["checkpoint","Check Point",3],["fgt-sdwan","Fortinet SD-WAN",3],["fortigate","Fortinet (FortiGate)",3],["broadcom","Broadcom",2],["intel","Intel",2],["fortiswitch","Fortinet (FortiSwitch)",2],["ubiquiti","Ubiquiti",1],["fortinet","Fortinet",1],["fortiap","Fortinet (FortiAP)",1],["forticlient","Fortinet FortiClient",4]].map(([id,name,layer])=>({id,name,layer,vendor:'',keywords:[name.toLowerCase()],active:true}));
+  const A=(id,src,t,sev,st,cv,kev,days)=>({id,source_id:src,source_name:src,title:t,link:'#',summary:'Entrada de ejemplo.',published:d(days),cves:cv?[cv]:[],cvss:null,in_kev:!!kev,severity:sev,stack_ids:st,archived:false});
+  const alerts=[A('a1','Google Cloud · Security Bulletins','Ejemplo · GCP-2026-0XX: escalada de privilegios en nodos GKE','alto',['gcp','k8s'],'CVE-2026-00001',0,2),
+   A('a2','Ejemplo','Ejemplo · Vulnerabilidad sin relación con el stack','alto',[],'',0,3),A('a3','Ejemplo','Ejemplo · Explotación activa en producto externo','critico',[],'CVE-2026-00002',1,5)];
+  const sources=Array.from({length:70},(_,i)=>({id:'s'+i,name:'Fuente '+(i+1),url:'',type:'rss',kind:'news',enabled:true}));
+  return {org:'Mi organización',stack,sources,criteria:{window_days:31,cvss:{critico:9,alto:7,medio:4},keywords:{critico:[],alto:[],medio:[]},outstack_min_severity:'alto'},alerts,source_status:{},sync:{}};
+}
+
+/* ---------------- carga ---------------- */
+async function api(path,body){
+  if(DEMO){ if(body!==undefined) toast('Modo demostración: cambios solo en esta vista'); return {ok:true}; }
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(await r.text()); return r.json();
+}
+async function load(){
+  try{ S=await api('/api/state'); DEMO=false; }catch(e){ if(!S){ S=demoState(); DEMO=true; } }
+  $('#demo').hidden=!DEMO; render();
+  if(S.sync&&S.sync.running) setTimeout(load,4000);
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);}
+
+/* ---------------- derivados ---------------- */
+const active=()=>S.alerts.filter(a=>!a.archived);
+const maxSev=list=>list.reduce((m,a)=>SEV.indexOf(a.severity)>SEV.indexOf(m)?a.severity:m,'bajo');
+function siteList(){const ss=S.source_status||{};return S.sources.filter(s=>s.type==='site'&&s.enabled!==false).map(s=>{
+  const st=ss[s.id],m=st&&st.detail,al=active().filter(a=>a.source_id===s.id);let host=s.url;try{const u=new URL(s.url);host=u.host.replace(/^www\./,'')+(u.pathname.length>1?u.pathname.replace(/\/$/,''):'');}catch(e){}
+  const col=!m?'#55687a':!m.up?COL.critico:(m.cert_days!=null&&m.cert_days<=14)?COL.alto:(m.cert_days!=null&&m.cert_days<=30)||m.ms>8000?COL.medio:COL.none;
+  const est=!m?'Sin revisar':!m.up?'Caído':'En línea';return {s,m,st,al,host,col,est};});}
+function nodeAlerts(id){return active().filter(a=>a.stack_ids.includes(id)).sort((a,b)=>SEV.indexOf(b.severity)-SEV.indexOf(a.severity)||b.published.localeCompare(a.published));}
+function outStack(){const min=SEV.indexOf(S.criteria.outstack_min_severity||'alto');return active().filter(a=>!a.stack_ids.length&&SEV.indexOf(a.severity)>=min).sort((a,b)=>SEV.indexOf(b.severity)-SEV.indexOf(a.severity)||b.published.localeCompare(a.published));}
+
+function render(){
+  const lg=S.criteria.logo; if(lg!==logoSrc){logoSrc=lg;logoImg=null;if(lg){const im=new Image();im.onload=()=>logoImg=im;im.src=lg;}}
+  $('#org').innerHTML=lg?`<img src="${esc(lg)}" alt="${esc(S.org)}">`:'▙ '+esc(S.org);
+  const m=new Date().toLocaleDateString('es-CL',{month:'long',year:'numeric'});
+  $('#month').textContent='Ventana: '+(S.criteria.window_days||31)+' días · '+m.charAt(0).toUpperCase()+m.slice(1);
+  const inStack=active().filter(a=>a.stack_ids.length);
+  const srcOn=S.sources.filter(s=>s.enabled!==false).length;
+  const reporting=new Set(inStack.map(a=>a.source_id)).size;
+  const st=S.sync||{};
+  $('#status').innerHTML=`Monitoreando <b>${srcOn}</b> fuentes activas • <b>${reporting}</b> reportan alertas en tu stack`+
+    (st.running?' • <b style="color:#8fd2ff">sincronizando…</b>':st.last?` • última sincronización ${esc(new Date(st.last).toLocaleString('es-CL'))}`:'');
+  const c=s=>inStack.filter(a=>a.severity===s).length;
+  const items=[[c('critico'),'CRÍTICO',COL.critico],[c('alto'),'ALTO',COL.alto],[c('medio'),'MEDIO',COL.medio],[c('bajo'),'BAJO',COL.bajo],
+    [S.stack.filter(x=>x.active!==false).length,'STACK ACTIVO',COL.none],...(siteList().length?[[siteList().filter(x=>x.m&&x.m.up).length+'/'+siteList().length,'SERVICIOS HTTP',COL.none]]:[]),[srcOn,'FUENTES RSS',COL.none],[outStack().length,'OUTSTACK','#a99bff']];
+  $('#stats').innerHTML=items.map(([n,l,col])=>`<div><b>${n}</b><small style="color:${col}">${l}</small></div>`).join('');
+  $('#nCards').textContent=new Set(inStack.flatMap(a=>a.stack_ids)).size;
+  buildNodes(); renderCards(); renderSvc();
+}
+
+/* ---------------- servicios expuestos ---------------- */
+function renderSvc(){
+  const L=siteList(),el=$('#svc'),ext=S.stack.find(s=>s.vendor==='sites'&&s.active!==false),org=S.stack.find(s=>s.vendor==='org'&&s.active!==false);
+  el.hidden=!(L.length&&ext||org)||view!=='map';svcOn=!el.hidden;if(el.hidden)return;
+  const oa=org?nodeAlerts(org.id):[],osev=oa.length?maxSev(oa):'none';
+  el.innerHTML=`<div class="h"><span><b>SERVICIOS EXPUESTOS</b><small>Estado y flujo HTTP al perímetro</small></span><span class="n">${L.length}</span></div>`+
+   L.map(it=>{const c=it.m&&it.m.http;const cls=!c?'na':c<400?'':'bad';
+    return `<div class="r" data-sid="${esc(it.s.id)}" data-node="${esc(ext?ext.id:'')}" title=""${esc(it.m?`Respuesta ${it.m.ms??'—'} ms · certificado ${it.m.cert_days??'—'} días`:'Sin revisar')}"><span class="dot" style="background:${it.col};color:${it.col}"></span><div><b>${esc(it.host)}</b><small>${esc(it.est.toUpperCase())}</small></div><span class="code ${cls}">${c?'HTTP '+esc(c):'HTTP —'}</span></div>`;}).join('')+
+   (org?`<div class="h" style="margin:12px 0 0"><span><b>MARCA Y DOMINIO</b><small>Certificados, dominios parecidos y prensa</small></span></div>
+   <div class="r" data-node="${esc(org.id)}"><span class="dot" style="background:${COL[osev]};color:${COL[osev]}"></span><div><b>${esc(org.name.replace(/\s*\(.*\)$/,''))}</b><small>${oa.length?oa.length+' ALERTAS · '+LBL[osev]:'SIN ALERTAS'}</small></div><span class="code ${oa.length?'bad':''}" style="${oa.length?`background:${COL[osev]}22;color:${COL[osev]};border-color:${COL[osev]}`:''}">${oa.length}</span></div>`:'');
+}
+$('#svc').onclick=e=>{const r=e.target.closest('[data-node]');const id=r?r.dataset.node:(S.stack.find(s=>s.vendor==='sites')||{}).id;if(id)openNode(id);};
+$('#svc').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#svc').click();}};
+
+/* ---------------- lista de alertas ---------------- */
+function alertHTML(a){
+  return `<div class="al"><div class="m"><span class="pill" style="background:${COL[a.severity]}">${LBL[a.severity]}</span>${a.in_kev?'<span class="pill kev">KEV</span>':''}${a.cvss!=null?`<span class="mini">CVSS ${esc(a.cvss)}</span>`:''}<span>${esc(new Date(a.published).toLocaleDateString('es-CL'))}</span><span>· ${esc(a.source_name)}</span></div>
+  <a class="t" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)}</a>
+  ${a.summary?`<div class="m">${esc(a.summary.slice(0,220))}${a.summary.length>220?'…':''}</div>`:''}
+  <div class="m">${a.cves.slice(0,6).map(c=>`<span class="mini">${esc(c)}</span>`).join('')}
+  <button class="mini" data-arch="${esc(a.id)}" data-v="${a.archived?0:1}">${a.archived?'Restaurar':'Archivar'}</button></div></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-arch]'); if(!b) return;
+  const id=b.dataset.arch, arch=b.dataset.v==='1';
+  try{ await api(`/api/alerts/${encodeURIComponent(id)}/${arch?'archive':'restore'}`,{}); }catch(err){ return toast('Error: '+err.message); }
+  const a=S.alerts.find(x=>x.id===id); if(a) a.archived=arch;
+  toast(arch?'Alerta archivada':'Alerta restaurada'); render();
+  if(drawerNode) openNode(drawerNode); if(dlg.open&&curModal) modal(curModal);
+});
+
+function renderCards(){
+  $('#cards').innerHTML=S.stack.filter(s=>s.active!==false).map(s=>{
+    const al=nodeAlerts(s.id), sev=al.length?maxSev(al):'none';
+    return `<div class="card"><div class="cap">CAPA ${esc(s.layer)}</div><h3>${esc(s.name)}<span class="badge" style="background:${COL[sev]}">${al.length}</span></h3>
+    ${al.length?al.slice(0,5).map(alertHTML).join(''):'<div class="empty">Sin alertas en la ventana actual.</div>'}</div>`;}).join('');
+}
+
+/* ---------------- drawer ---------------- */
+let drawerNode=null;
+function openNode(id){
+  const s=S.stack.find(x=>x.id===id); if(!s) return; drawerNode=id;
+  const al=nodeAlerts(id);
+  $('#dTitle').textContent=`Capa ${s.layer} · ${s.name}`;
+  const sites=s.vendor==='sites'?siteList():null;
+  $('#dBody').innerHTML=(sites?`<p class="empty">Sitios monitoreados (se administran en ◎ Sitios).</p>`+sites.map(it=>`<div class="card" style="margin:8px 0"><h3><span><span class="dot" style="background:${it.col}"></span> <a href="${esc(it.s.url)}" target="_blank" rel="noopener">${esc(it.host)}</a></span><span class="mini">${esc(it.est)}</span></h3>
+    <div class="m" style="font-size:12px;color:var(--mute)">Respuesta: <b>${it.m&&it.m.ms!=null?esc(it.m.ms)+' ms':'—'}</b> · Certificado: <b>${it.m&&it.m.cert_days!=null?esc(it.m.cert_days)+' días':'—'}</b> · Alertas: <b>${it.al.length}</b></div>
+    ${it.m&&it.m.error?`<div class="empty">${esc(it.m.error)}</div>`:''}</div>`).join('')+'<h4>Alertas</h4>':`<p class="empty">Palabras clave: ${esc((s.keywords||[]).join(', '))}</p>`)+(al.length?al.map(alertHTML).join(''):'<p class="empty">Sin alertas activas para esta tecnología.</p>');
+  $('#drawer').classList.add('open');
+}
+function openTelemetry(){
+  drawerNode=null; const ss=S.source_status||{};
+  const rows=S.sources.map(s=>({s,st:ss[s.id]}));
+  const ok=rows.filter(r=>r.st&&r.st.ok).length, bad=rows.filter(r=>r.st&&!r.st.ok).length;
+  const top=rows.filter(r=>r.st&&r.st.recent).sort((a,b)=>b.st.recent-a.st.recent).slice(0,12);
+  const max=Math.max(1,...top.map(r=>r.st.recent));
+  $('#dTitle').textContent='Telemetría de fuentes';
+  $('#dBody').innerHTML=`<p><b style="color:var(--ok)">${ok}</b> respondiendo · <b style="color:var(--crit)">${bad}</b> con error · ${rows.length-ok-bad} sin consultar</p>
+  <p class="empty">Próxima sincronización: ${S.sync&&S.sync.next?esc(new Date(S.sync.next).toLocaleString('es-CL')):'—'}</p>
+  <h4>Entradas recientes por fuente</h4>${top.map(r=>`<div style="margin:6px 0"><div class="m" style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(r.s.name)}</span><b>${r.st.recent}</b></div><div style="height:6px;background:#132433;border-radius:3px"><div style="height:6px;border-radius:3px;background:var(--acc);width:${r.st.recent/max*100}%"></div></div></div>`).join('')||'<p class="empty">Sin datos todavía.</p>'}
+  <h4>Fuentes con error</h4>${rows.filter(r=>r.st&&!r.st.ok).map(r=>`<div class="al"><b>${esc(r.s.name)}</b><div class="m">${esc(r.st.error)}</div></div>`).join('')||'<p class="empty">Ninguna.</p>'}`;
+  $('#drawer').classList.add('open');
+}
+$('#dClose').onclick=()=>{$('#drawer').classList.remove('open');drawerNode=null;};
+$('#telBtn').onclick=$('#rTel').onclick=openTelemetry;
+
+/* ---------------- modales ---------------- */
+const dlg=$('#dlg'); let curModal=null;
+function modal(kind){
+  curModal=kind; const B=$('#mBody'), T=$('#mTitle');
+  if(kind==='archivo'){
+    const ar=S.alerts.filter(a=>a.archived);
+    T.textContent=`Archivo (${ar.length})`; B.innerHTML=ar.length?ar.map(alertHTML).join(''):'<p class="empty">No hay alertas archivadas.</p>';
+  }else if(kind==='fuera'){
+    const o=outStack(); T.textContent=`Fuera de Stack (${o.length})`;
+    B.innerHTML=`<p class="empty">Alertas de severidad ${esc(LBL[S.criteria.outstack_min_severity||'alto'])} o superior que no coinciden con ninguna tecnología de tu stack.</p>`+(o.map(alertHTML).join('')||'<p class="empty">Ninguna.</p>');
+  }else if(kind==='sitios'){
+    const ss=S.source_status||{}, sites=S.sources.map((s,i)=>({s,i})).filter(o=>o.s.type==='site');
+    T.textContent=`Sitios monitoreados (${sites.length})`;
+    const rows=sites.map(({s,i})=>{const st=ss[s.id],m=st&&st.detail,al=active().filter(a=>a.source_id===s.id);
+      const col=!m?'#55687a':!m.up?COL.critico:(m.cert_days!=null&&m.cert_days<=14)?COL.alto:(m.cert_days!=null&&m.cert_days<=30)||(m.ms>8000)?COL.medio:COL.none;
+      const est=!m?'Sin revisar':!m.up?'Caído':'En línea';
+      return `<tr><td><input type="checkbox" data-site="${i}" ${s.enabled!==false?'checked':''} aria-label="Activo"></td>
+      <td><span class="dot" style="background:${col}"></span> ${esc(est)}</td>
+      <td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url)}</a>${m&&m.error?`<div class="empty">${esc(m.error)}</div>`:''}</td>
+      <td style="text-align:right;white-space:nowrap">${m&&m.ms!=null?esc(m.ms)+' ms':'—'}</td>
+      <td style="text-align:right;white-space:nowrap">${m&&m.cert_days!=null?esc(m.cert_days)+' días':'—'}</td>
+      <td style="white-space:nowrap">${st?esc(new Date(st.checked).toLocaleString('es-CL')):'—'}</td>
+      <td style="text-align:right">${al.length}</td><td><button class="mini" data-sitedel="${i}">Quitar</button></td></tr>`;}).join('');
+    B.innerHTML=`<p class="empty">Cada sitio se revisa en cada sincronización: si responde, cuánto tarda y cuántos días le quedan a su certificado HTTPS. Genera alertas cuando está caído, tarda más de 8 s o el certificado vence en 30 días o menos. Sus alertas aparecen en el globo Servicios externos.</p>
+    <div class="row"><label>URL del sitio<input id="siteU" placeholder="https://www.ejemplo.cl/" inputmode="url"></label><label>Nombre (opcional)<input id="siteN" placeholder="Portal de socios"></label><button class="btn ghost" id="siteAdd">+ Agregar sitio</button></div>
+    <div class="scroll"><table><thead><tr><th>Activo</th><th>Estado</th><th>URL</th><th style="text-align:right">Respuesta</th><th style="text-align:right">Certificado</th><th>Última revisión</th><th style="text-align:right">Alertas</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="empty">Aún no hay sitios. Agrega el primero arriba.</td></tr>'}</tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="siteSave">Guardar y revisar ahora</button></div>`;
+    B.querySelectorAll('[data-site]').forEach(c=>c.onchange=()=>{S.sources[+c.dataset.site].enabled=c.checked;});
+    B.querySelectorAll('[data-sitedel]').forEach(b=>b.onclick=()=>{S.sources.splice(+b.dataset.sitedel,1);modal('sitios');});
+    const add=()=>{let u=$('#siteU').value.trim();if(!u)return toast('Escribe la URL del sitio');if(!/^https?:\/\//i.test(u))u='https://'+u;
+      let url;try{url=new URL(u);}catch(e){return toast('La URL no es válida');}
+      if(S.sources.some(s=>s.type==='site'&&s.url.replace(/\/$/,'')===url.href.replace(/\/$/,'')))return toast('Ese sitio ya está en la lista');
+      const id='site-'+(url.host+url.pathname).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);
+      S.sources.unshift({id,name:'Sitio · '+($('#siteN').value.trim()||url.host+(url.pathname.length>1?url.pathname:'')),url:url.href,type:'site',kind:'org',enabled:true,verified:false});modal('sitios');};
+    $('#siteAdd').onclick=add;$('#siteU').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
+    $('#siteSave').onclick=async()=>{try{await api('/api/sources',S.sources);if(!DEMO){await api('/api/sync',{});S.sync={...S.sync,running:true};}toast(DEMO?'Modo demostración: sitios guardados solo en esta vista':'Sitios guardados. Revisando…');dlg.close();render();if(!DEMO)setTimeout(load,3000);}catch(e){toast('Error: '+e.message)}};
+  }else if(kind==='criterios'){
+    const c=S.criteria; T.textContent='Criterios de severidad';
+    B.innerHTML=`<div class="row"><label>Ventana (días)<input id="cWin" type="number" min="1" max="365" value="${esc(c.window_days)}"></label>
+    <label>CVSS crítico ≥<input id="cC" type="number" step=".1" value="${esc(c.cvss.critico)}"></label><label>CVSS alto ≥<input id="cA" type="number" step=".1" value="${esc(c.cvss.alto)}"></label><label>CVSS medio ≥<input id="cM" type="number" step=".1" value="${esc(c.cvss.medio)}"></label>
+    <label>Mínimo para "Fuera de Stack"<select id="cO">${SEV.map(s=>`<option value="${s}" ${s===c.outstack_min_severity?'selected':''}>${LBL[s]}</option>`).join('')}</select></label>
+    <label>Nombre de la organización<input id="cOrg" value="${esc(c.org_name||S.org)}"></label>
+    <label>Dominio de la organización<input id="cDom" placeholder="ejemplo.cl" value="${esc(c.org_domain||'')}"></label></div>
+    <div class="row"><label>Logo de la organización (PNG, JPG o SVG, máx. 300 KB)<input id="cLogo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label>
+    <div id="cPrev" style="display:flex;gap:8px;align-items:center">${c.logo?`<img src="${esc(c.logo)}" alt="Logo actual" style="height:34px;background:#000;border-radius:4px;padding:3px">`:''}<button class="btn ghost" id="cLogoDel" type="button">Quitar logo</button></div></div>
+    <p class="empty">El dominio se usa en las fuentes de la organización: disponibilidad del sitio, certificados emitidos y dominios que imitan la marca.</p>
+    ${['critico','alto','medio'].map(l=>`<label class="empty">Palabras que elevan a ${LBL[l]} (una por línea)<textarea id="k_${l}">${esc((c.keywords[l]||[]).join('\n'))}</textarea></label>`).join('')}
+    <p class="empty">Orden de evaluación: catálogo KEV de CISA → severidad declarada por el fabricante → CVSS → palabras clave → valor por defecto según tipo de fuente. Se toma la más alta.</p>
+    <button class="btn" id="cSave">Guardar y recalcular</button>`;
+    let newLogo=c.logo||'';
+    $('#cLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>300*1024){toast('El logo supera 300 KB');e.target.value='';return;}
+      const r=new FileReader();r.onload=()=>{newLogo=r.result;$('#cPrev').querySelector('img')?.remove();$('#cPrev').insertAdjacentHTML('afterbegin',`<img src="${esc(newLogo)}" alt="Logo nuevo" style="height:34px;background:#000;border-radius:4px;padding:3px">`);};r.readAsDataURL(f);};
+    $('#cLogoDel').onclick=()=>{newLogo='';$('#cPrev').querySelector('img')?.remove();};
+    $('#cSave').onclick=async()=>{
+      const kw=l=>$('#k_'+l).value.split('\n').map(x=>x.trim()).filter(Boolean);
+      const n={...c,logo:newLogo,org_domain:$('#cDom').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,''),org_name:$('#cOrg').value.trim()||c.org_name,window_days:+$('#cWin').value||31,cvss:{critico:+$('#cC').value,alto:+$('#cA').value,medio:+$('#cM').value},
+        keywords:{critico:kw('critico'),alto:kw('alto'),medio:kw('medio')},outstack_min_severity:$('#cO').value};
+      try{await api('/api/criteria',n);S.criteria=n;S.org=n.org_name;if(DEMO){try{localStorage.setItem('radar-demo-org',JSON.stringify({logo:n.logo,org_name:n.org_name,org_domain:n.org_domain}))}catch(e){}}toast('Criterios guardados');dlg.close();DEMO?render():load();}catch(e){toast('Error: '+e.message)}
+    };
+  }else if(kind==='stack'){
+    T.textContent='Mi Stack';
+    const rows=S.stack.map((s,i)=>`<tr><td><input type="checkbox" data-f="active" data-i="${i}" ${s.active!==false?'checked':''} aria-label="Activo"></td>
+      <td><input data-f="name" data-i="${i}" value="${esc(s.name)}"></td><td style="width:70px"><input type="number" min="1" max="7" data-f="layer" data-i="${i}" value="${esc(s.layer)}"></td>
+      <td style="width:120px"><input data-f="vendor" data-i="${i}" value="${esc(s.vendor||'')}"></td><td><input data-f="keywords" data-i="${i}" value="${esc((s.keywords||[]).join(', '))}"></td>
+      <td><button class="mini" data-del="${i}">Quitar</button></td></tr>`).join('');
+    B.innerHTML=`<p class="empty">Cada tecnología se detecta cuando alguna de sus palabras clave aparece en el título o resumen de una alerta. "Capa" sigue el modelo OSI (1–7).</p>
+    <div class="scroll"><table><thead><tr><th>Activo</th><th>Nombre</th><th>Capa</th><th>Fabricante</th><th>Palabras clave (coma)</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="sAdd">+ Agregar tecnología</button><button class="btn" id="sSave">Guardar stack</button></div>`;
+    B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{collectStack();S.stack.splice(+b.dataset.del,1);modal('stack');});
+    $('#sAdd').onclick=()=>{collectStack();S.stack.push({id:'t'+Date.now().toString(36),name:'Nueva tecnología',layer:7,vendor:'',keywords:[],active:true});modal('stack');};
+    $('#sSave').onclick=async()=>{collectStack();try{await api('/api/stack',S.stack);toast('Stack guardado');dlg.close();load();}catch(e){toast('Error: '+e.message)}};
+  }else if(kind==='fuentes'){
+    const ss=S.source_status||{}; T.textContent=`Fuentes monitoreadas (${S.sources.length})`;
+    const rows=S.sources.map((s,i)=>{const st=ss[s.id];const col=!st?'#55687a':st.ok?COL.none:COL.critico;
+      return `<tr data-name="${esc((s.name+' '+s.url).toLowerCase())}"><td><input type="checkbox" data-src="${i}" ${s.enabled!==false?'checked':''} aria-label="Activa"></td>
+      <td><span class="dot" style="background:${col}" title="${esc(st?(st.ok?'OK':st.error):'Sin consultar')}"></span></td>
+      <td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.verified?' <span class="mini" title="URL verificada al construir la app">✓</span>':''}${st&&!st.ok?`<div class="empty">${esc(st.error)}</div>`:''}</td>
+      <td>${esc(s.type)}</td><td>${esc(s.kind)}</td><td style="text-align:right">${st?esc(st.recent)+' / '+esc(st.items):'—'}</td><td><button class="mini" data-sdel="${i}">Quitar</button></td></tr>`;}).join('');
+    B.innerHTML=`<div class="row"><label>Buscar<input id="fq" placeholder="Nombre o URL"></label></div>
+    <div class="scroll"><table><thead><tr><th>Activa</th><th></th><th>Fuente</th><th>Tipo</th><th>Categoría</th><th style="text-align:right">Recientes / total</th><th></th></tr></thead><tbody id="fbody">${rows}</tbody></table></div>
+    <h4>Agregar fuente</h4><div class="row"><label>Nombre<input id="nN"></label><label>URL<input id="nU" placeholder="https://…/feed.xml"></label>
+    <label>Tipo<select id="nT"><option>rss</option><option>jsonfeed</option><option>kev</option><option>nvd</option><option>broadcom</option></select></label>
+    <label>Categoría<select id="nK"><option>psirt</option><option>gov</option><option>vulndb</option><option>research</option><option>news</option></select></label><button class="btn ghost" id="nAdd">Agregar</button></div>
+    <button class="btn" id="fSave">Guardar fuentes</button>`;
+    $('#fq').oninput=e=>{const q=e.target.value.toLowerCase();$('#fbody').querySelectorAll('tr').forEach(tr=>tr.hidden=!tr.dataset.name.includes(q));};
+    B.querySelectorAll('[data-src]').forEach(c=>c.onchange=()=>{S.sources[+c.dataset.src].enabled=c.checked;});
+    B.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{S.sources.splice(+b.dataset.sdel,1);modal('fuentes');});
+    $('#nAdd').onclick=()=>{const n=$('#nN').value.trim(),u=$('#nU').value.trim();if(!n||!/^https?:\/\//.test(u))return toast('Indica nombre y URL http(s)');
+      S.sources.push({id:n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)+'-'+Date.now().toString(36),name:n,url:u,type:$('#nT').value,kind:$('#nK').value,enabled:true,verified:false});modal('fuentes');};
+    $('#fSave').onclick=async()=>{try{await api('/api/sources',S.sources);toast('Fuentes guardadas. Sincroniza para consultarlas.');dlg.close();load();}catch(e){toast('Error: '+e.message)}};
+  }
+  if(!dlg.open) dlg.showModal();
+}
+function collectStack(){
+  document.querySelectorAll('#mBody [data-f]').forEach(el=>{const s=S.stack[+el.dataset.i],f=el.dataset.f;
+    s[f]=f==='active'?el.checked:f==='layer'?Math.min(7,Math.max(1,+el.value||1)):f==='keywords'?el.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean):el.value.trim();});
+}
+dlg.addEventListener('close',()=>curModal=null);
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>modal(b.dataset.m));
+$('#sync').onclick=async()=>{try{await api('/api/sync',{});toast('Sincronización iniciada');S.sync={...S.sync,running:true};render();setTimeout(load,3000);}catch(e){toast('Error: '+e.message)}};
+
+/* ---------------- vistas ---------------- */
+let view='map';
+function setView(v){view=v;$('#vMap').classList.toggle('on',v==='map');$('#vCards').classList.toggle('on',v==='cards');
+  $('#cards').style.display=v==='cards'?'grid':'none';['#cv','.tl','.tr','.stats'].forEach(s=>$(s).style.visibility=v==='cards'?'hidden':'visible');if(S)renderSvc();}
+$('#vMap').onclick=()=>setView('map');$('#vCards').onclick=$('#rCards').onclick=()=>setView(view==='cards'?'map':'cards');
+
+/* ---------------- Live-Map 3D (canvas) ---------------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,nodes=[],rotY=0,tilt=1.08,zoom=1,auto=true,globe=false,hit=[],t0=performance.now();
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;}
+new ResizeObserver(resize).observe(cv);
+function buildNodes(){
+  const st=S.stack.filter(s=>s.active!==false&&s.vendor!=='sites'&&s.vendor!=='org'),n=st.length;
+  nodes=st.map((s,i)=>{const al=nodeAlerts(s.id);
+    const a=i/n*Math.PI*2, ringR=i%2?.8:1;
+    const k=i+.5,phi=Math.acos(1-2*k/n),th=Math.PI*(1+Math.sqrt(5))*k;
+    return {s,al,sites:s.vendor==='sites'?siteList():null,sev:al.length?maxSev(al):'none',ring:[Math.cos(a)*ringR,0,Math.sin(a)*ringR],sph:[Math.sin(phi)*Math.cos(th),Math.cos(phi),Math.sin(phi)*Math.sin(th)]};});
+}
+function proj([x,y,z]){
+  const cy=Math.cos(rotY),sy=Math.sin(rotY);let X=x*cy-z*sy,Z=x*sy+z*cy,Y=y;
+  const t=globe?.25:tilt,ct=Math.cos(t),stt=Math.sin(t);const Y2=Y*ct-Z*stt,Z2=Y*stt+Z*ct;
+  const pw=svcOn&&W>700?330:0,MW=W-pw;const R=Math.min(MW*.4,H*(globe?.33:.42))*zoom,Rx=globe?R:Math.min(MW*.4,H*.95)*zoom,f=4,p=f/(f+Z2);
+  return {x:MW/2+(pw?20:0)+X*Rx*p,y:H*(globe?.45:.43)+Y2*R*p,z:Z2,p};
+}
+function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function frame(now){
+  const dt=(now-t0)/1000;t0=now;if(auto&&!drag)rotY+=dt*.07;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  if(!S||view!=='map'){requestAnimationFrame(frame);return;}
+  ctx.lineWidth=1;
+  if(globe){ // malla de globo
+    ctx.strokeStyle='rgba(60,140,170,.18)';
+    for(let la=-60;la<=60;la+=30){ctx.beginPath();for(let lo=0;lo<=360;lo+=6){const r=Math.cos(la*Math.PI/180),q=proj([r*Math.cos(lo*Math.PI/180),Math.sin(la*Math.PI/180),r*Math.sin(lo*Math.PI/180)]);lo?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();}
+    for(let lo=0;lo<180;lo+=30){ctx.beginPath();for(let la=0;la<=360;la+=6){const a=lo*Math.PI/180,b=la*Math.PI/180,q=proj([Math.cos(b)*Math.cos(a),Math.sin(b),Math.cos(b)*Math.sin(a)]);la?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();}
+  }else{ // anillos y radios del plano
+    for(const r of [.35,.62,.9,1.12]){ctx.strokeStyle=`rgba(60,140,170,${r>1?.12:.2})`;ctx.beginPath();for(let a=0;a<=64;a++){const q=proj([Math.cos(a/64*Math.PI*2)*r,0,Math.sin(a/64*Math.PI*2)*r]);a?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);}ctx.stroke();}
+    ctx.strokeStyle='rgba(60,140,170,.08)';for(let a=0;a<24;a++){const q=proj([Math.cos(a/24*Math.PI*2)*1.12,0,Math.sin(a/24*Math.PI*2)*1.12]),c=proj([0,0,0]);ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
+  }
+  const C=proj([0,0,0]);
+  const P=nodes.map(n=>({n,q:proj(globe?n.sph:n.ring)})).sort((a,b)=>b.q.z-a.q.z);
+  for(const {n,q} of P){ // conexiones al núcleo
+    const col=COL[n.sev],on=n.al.length;ctx.strokeStyle=on?col:'rgba(90,160,180,.25)';ctx.globalAlpha=on?.8:.5;ctx.lineWidth=on?1.6:1;
+    ctx.beginPath();ctx.moveTo(C.x,C.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.globalAlpha=1;
+    if(on){const k=(now/1400+n.s.layer*.13)%1;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q.x+(C.x-q.x)*k,q.y+(C.y-q.y)*k,2.6,0,7);ctx.fill();}
+  }
+  const pv=$('#svc');if(!pv.hidden&&W>700){const cr=cv.getBoundingClientRect();
+    pv.querySelectorAll('.r[data-sid]').forEach(r=>{const b=r.getBoundingClientRect(),tx=b.left-cr.left,ty=b.top-cr.top+b.height/2,
+      up=r.querySelector('.code:not(.bad):not(.na)');ctx.strokeStyle=up?'#19c39acc':'#ff3b5c99';ctx.lineWidth=1.4;ctx.setLineDash([5,5]);ctx.lineDashOffset=-now/40;
+      ctx.beginPath();ctx.moveTo(C.x+60,C.y);ctx.bezierCurveTo((C.x+tx)/2,C.y,(C.x+tx)/2,ty,tx,ty);ctx.stroke();ctx.setLineDash([]);});}
+  hit=[];
+  const drawCore=()=>{
+  ctx.font='700 10px "JetBrains Mono",monospace';const org=S.org.toUpperCase();ctx.font='700 22px Inter,sans-serif';
+  let lw=0,lh=0;if(logoImg){lh=32;lw=logoImg.width/logoImg.height*lh;if(lw>220){lw=220;lh=lw*logoImg.height/logoImg.width;}}
+  const SL=siteList(),cw=Math.max(170,(logoImg?lw:ctx.measureText(S.org).width)+50),ch=SL.length?98:84;rrect(C.x-cw/2,C.y-ch/2,cw,ch,10);ctx.fillStyle='#120d17';ctx.fill();ctx.strokeStyle='#8a2f55';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.textAlign='center';ctx.fillStyle='#ff6f9f';ctx.font='700 9.5px "JetBrains Mono",monospace';ctx.fillText('◆ NÚCLEO CORPORATIVO',C.x,C.y-22);
+  if(logoImg){ctx.drawImage(logoImg,C.x-lw/2,C.y-16,lw,lh);}else{ctx.fillStyle='#fff';ctx.font='700 22px Inter,sans-serif';ctx.fillText(S.org,C.x,C.y+6);}
+  const tot=active().filter(a=>a.stack_ids.length).length;ctx.fillStyle='#8fe3c6';ctx.font='500 10.5px "JetBrains Mono",monospace';ctx.fillText(tot+' alertas activas',C.x,C.y+28);if(SL.length){ctx.fillStyle='#7f93a6';ctx.fillText(SL.filter(x=>x.m&&x.m.up).length+'/'+SL.length+' servicios en línea',C.x,C.y+42);}
+  ctx.textAlign='left';};
+  // etiquetas de nodos
+  ctx.textAlign='left';
+  let coreDone=false;
+  for(const {n,q} of P){
+    if(!coreDone&&q.z<0){drawCore();coreDone=true;}
+    const sc=Math.max(.78,Math.min(1.06,q.p*1.02))*SZ[n.sev];ctx.save();ctx.translate(q.x,q.y);ctx.scale(sc,sc);
+    ctx.font='700 12.5px Inter,sans-serif';let tw=ctx.measureText(n.s.name).width;const sl=n.sites||[];ctx.font='600 11px Inter,sans-serif';for(const it of sl)tw=Math.max(tw,ctx.measureText(it.host).width+16);ctx.font='600 8.5px "JetBrains Mono",monospace';tw=Math.max(tw,ctx.measureText('CAPA '+n.s.layer+(n.al.length?' · '+LBL[n.sev]:'')).width+4);
+    const w=tw+48,h=40+(sl.length?sl.length*17+4:0),x=-w/2,y=-h/2;
+    const col=COL[n.sev],on=n.al.length;ctx.globalAlpha=globe&&q.z>.35?.4:1;
+    if(on&&(n.sev==='critico'||n.sev==='alto')){const pulse=n.sev==='critico'?.5+.5*Math.sin(now/300):1;ctx.shadowColor=col;ctx.shadowBlur=(n.sev==='critico'?26:14)*pulse;}
+    rrect(x,y,w,h,7);ctx.fillStyle=on?(n.sev==='critico'?'#2a0d14':n.sev==='alto'?'#2a1608':'#14180c'):'#0a1520';ctx.fill();ctx.strokeStyle=on?col:'#21384a';ctx.lineWidth=on?1.4:1;ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle='#7f93a6';ctx.font='600 8.5px "JetBrains Mono",monospace';ctx.fillText('CAPA '+n.s.layer+(on?' · '+LBL[n.sev]:''),x+10,y+14);
+    ctx.fillStyle='#fff';ctx.font='700 12.5px Inter,sans-serif';ctx.fillText(n.s.name,x+10,y+30);
+    sl.forEach((it,k)=>{const yy=y+48+k*17;ctx.fillStyle=it.col;ctx.beginPath();ctx.arc(x+14,yy-4,3.6,0,7);ctx.fill();ctx.fillStyle='#c9d6e2';ctx.font='600 11px Inter,sans-serif';ctx.fillText(it.host,x+24,yy);});
+    if(sl.length){ctx.strokeStyle='#ffffff22';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+10,y+37);ctx.lineTo(x+w-10,y+37);ctx.stroke();}
+    rrect(x+w-28,y+10,20,20,5);ctx.fillStyle=on?col:'#13a57f';ctx.fill();ctx.fillStyle='#fff';ctx.font='700 10.5px "JetBrains Mono",monospace';ctx.textAlign='center';ctx.fillText(on,x+w-18,y+24);ctx.textAlign='left';
+    ctx.restore();ctx.globalAlpha=1;hit.push({id:n.s.id,x:q.x-w*sc/2,y:q.y-h*sc/2,w:w*sc,h:h*sc});
+  }
+  if(!coreDone)drawCore();
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+let drag=null,moved=0;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;cv.style.cursor=hit.some(h=>x>h.x&&x<h.x+h.w&&y>h.y&&y<h.y+h.h)?'pointer':'grab';return;}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);rotY-=dx*.006;tilt=Math.max(.2,Math.min(1.45,tilt+dy*.004));drag={x:e.clientX,y:e.clientY};});
+cv.addEventListener('pointerup',e=>{drag=null;if(moved>5)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  for(let i=hit.length-1;i>=0;i--){const h=hit[i];if(x>h.x&&x<h.x+h.w&&y>h.y&&y<h.y+h.h){openNode(h.id);return;}}});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.2,zoom*(e.deltaY>0?.92:1.08)));},{passive:false});
+$('#rIn').onclick=()=>zoom=Math.min(2.2,zoom*1.15);$('#rOut').onclick=()=>zoom=Math.max(.5,zoom/1.15);
+$('#rCtr').onclick=()=>{zoom=1;tilt=1.08;rotY=0;};
+$('#rRot').onclick=()=>{auto=!auto;$('#rRot').classList.toggle('on',auto);};
+$('#globeBtn').onclick=$('#rGlobe').onclick=()=>{globe=!globe;$('#globeBtn').textContent=globe?'Cambiar a vista aérea':'Cambiar a globo 3D';$('#modeLbl').textContent=globe?'GLOBO 3D':'VISTA AÉREA';$('#rGlobe').classList.toggle('on',globe);};
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')rotY+=.15;if(e.key==='ArrowRight')rotY-=.15;if(e.key==='+')zoom=Math.min(2.2,zoom*1.1);if(e.key==='-')zoom=Math.max(.5,zoom/1.1);});
+
+load(); setInterval(()=>{if(!DEMO)load();},120000);
+}
+</script>
+</body>
+</html>

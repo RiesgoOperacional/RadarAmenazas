@@ -1,0 +1,699 @@
+[
+  {
+    "id": "org-sitio-feed",
+    "name": "Oriencoop · Noticias del sitio (feed, si existe)",
+    "url": "https://www.{domain}/feed/",
+    "type": "rss",
+    "kind": "org",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "org-google-news-ciber",
+    "name": "Oriencoop · Menciones con fraude o ciberataque (Google News)",
+    "url": "https://news.google.com/rss/search?q=Oriencoop+(fraude+OR+phishing+OR+ciberataque+OR+filtraci%C3%B3n)&hl=es-419&gl=CL&ceid=CL:es-419",
+    "type": "rss",
+    "kind": "org",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "org-google-news",
+    "name": "Oriencoop · Menciones en prensa (Google News)",
+    "url": "https://news.google.com/rss/search?q=%22Oriencoop%22&hl=es-419&gl=CL&ceid=CL:es-419",
+    "type": "rss",
+    "kind": "org",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "org-crtsh-marca",
+    "name": "Oriencoop · Dominios que usan la marca (crt.sh)",
+    "url": "https://crt.sh/?q=%25oriencoop%25&output=json",
+    "type": "crtsh",
+    "kind": "org",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "org-crtsh-dominio",
+    "name": "Oriencoop · Certificados del dominio (crt.sh)",
+    "url": "https://crt.sh/?q=%25.{domain}&output=json",
+    "type": "crtsh",
+    "kind": "org",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "org-sitio-web",
+    "name": "Sitio · www.oriencoop.cl",
+    "url": "https://www.oriencoop.cl/",
+    "type": "site",
+    "kind": "org",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "site-biblioteca-oriencoop-cl",
+    "name": "Sitio · biblioteca.oriencoop.cl",
+    "url": "https://biblioteca.oriencoop.cl/",
+    "type": "site",
+    "kind": "org",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "cisa-known-exploited-vulnerabilities-kev",
+    "name": "CISA · Known Exploited Vulnerabilities (KEV)",
+    "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "type": "kev",
+    "kind": "gov",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "cisa-cybersecurity-advisories",
+    "name": "CISA · Cybersecurity Advisories",
+    "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "cisa-ics-advisories",
+    "name": "CISA · ICS Advisories",
+    "url": "https://www.cisa.gov/cybersecurity-advisories/ics-advisories.xml",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "nist-nvd-api-cve-2-0-por-stack",
+    "name": "NIST NVD · API CVE 2.0 (por stack)",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+    "type": "nvd",
+    "kind": "vulndb",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "cert-cc-vulnerability-notes",
+    "name": "CERT/CC · Vulnerability Notes",
+    "url": "https://www.kb.cert.org/vuls/atomfeed/",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "cert-fr-avis",
+    "name": "CERT-FR · Avis",
+    "url": "https://www.cert.ssi.gouv.fr/avis/feed/",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "cert-fr-alertes",
+    "name": "CERT-FR · Alertes",
+    "url": "https://www.cert.ssi.gouv.fr/alerte/feed/",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "cert-eu-security-advisories",
+    "name": "CERT-EU · Security Advisories",
+    "url": "https://cert.europa.eu/publications/security-advisories-rss",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "canadian-centre-for-cyber-security-alertas",
+    "name": "Canadian Centre for Cyber Security · Alertas",
+    "url": "https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "ncsc-uk-reports",
+    "name": "NCSC UK · Reports",
+    "url": "https://www.ncsc.gov.uk/api/1/services/v1/report-rss-feed.xml",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "jpcert-cc",
+    "name": "JPCERT/CC",
+    "url": "https://www.jpcert.or.jp/english/rss/jpcert-en.rdf",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "incibe-cert-avisos-es",
+    "name": "INCIBE-CERT · Avisos (ES)",
+    "url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed",
+    "type": "rss",
+    "kind": "gov",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "sans-internet-storm-center",
+    "name": "SANS Internet Storm Center",
+    "url": "https://isc.sans.edu/rssfeed_full.xml",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "fortinet-psirt-fortiguard-ir",
+    "name": "Fortinet PSIRT (FortiGuard IR)",
+    "url": "https://filestore.fortinet.com/fortiguard/rss/ir.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "fortiguard-outbreak-alerts",
+    "name": "FortiGuard · Outbreak Alerts",
+    "url": "https://filestore.fortinet.com/fortiguard/rss/outbreakalert.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "fortiguard-threat-signal",
+    "name": "FortiGuard · Threat Signal",
+    "url": "https://filestore.fortinet.com/fortiguard/rss/threatsignal.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "fortinet-customer-support-bulletins",
+    "name": "Fortinet · Customer Support Bulletins",
+    "url": "https://support.fortinet.com/rss/csb.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "fortinet-firmware",
+    "name": "Fortinet · Firmware",
+    "url": "http://pub.kb.fortinet.com/rss/firmware.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "broadcom-vmware-vmsa-vmware-cloud-foundation",
+    "name": "Broadcom/VMware · VMSA (VMware Cloud Foundation)",
+    "url": "https://support.broadcom.com/web/ecx/security-advisory/-/securityadvisory/getSecurityAdvisoryList",
+    "type": "broadcom",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true,
+    "segment": "VC"
+  },
+  {
+    "id": "broadcom-application-networking-security",
+    "name": "Broadcom · Application Networking & Security",
+    "url": "https://support.broadcom.com/web/ecx/security-advisory/-/securityadvisory/getSecurityAdvisoryList",
+    "type": "broadcom",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true,
+    "segment": "VA"
+  },
+  {
+    "id": "broadcom-tanzu",
+    "name": "Broadcom · Tanzu",
+    "url": "https://support.broadcom.com/web/ecx/security-advisory/-/securityadvisory/getSecurityAdvisoryList",
+    "type": "broadcom",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true,
+    "segment": "VT"
+  },
+  {
+    "id": "broadcom-brocade-storage-networking",
+    "name": "Broadcom · Brocade Storage Networking",
+    "url": "https://support.broadcom.com/web/ecx/security-advisory/-/securityadvisory/getSecurityAdvisoryList",
+    "type": "broadcom",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true,
+    "segment": "BSN"
+  },
+  {
+    "id": "google-cloud-security-bulletins",
+    "name": "Google Cloud · Security Bulletins",
+    "url": "https://docs.cloud.google.com/feeds/google-cloud-security-bulletins.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "google-cloud-gke-security-bulletins",
+    "name": "Google Cloud · GKE Security Bulletins",
+    "url": "https://docs.cloud.google.com/feeds/gke-security-bulletins.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "google-cloud-vmware-engine-bulletins",
+    "name": "Google Cloud · VMware Engine Bulletins",
+    "url": "https://docs.cloud.google.com/feeds/google-cloud-vmware-engine-security-bulletins.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "kubernetes-official-cve-feed",
+    "name": "Kubernetes · Official CVE Feed",
+    "url": "https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": true
+  },
+  {
+    "id": "docker-blog",
+    "name": "Docker · Blog",
+    "url": "https://www.docker.com/feed/",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "moby-docker-engine-releases",
+    "name": "Moby/Docker Engine · Releases",
+    "url": "https://github.com/moby/moby/releases.atom",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "containerd-releases",
+    "name": "containerd · Releases",
+    "url": "https://github.com/containerd/containerd/releases.atom",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "runc-releases",
+    "name": "runc · Releases",
+    "url": "https://github.com/opencontainers/runc/releases.atom",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "cloudflare-blog-security",
+    "name": "Cloudflare · Blog Security",
+    "url": "https://blog.cloudflare.com/tag/security/rss/",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "php-releases",
+    "name": "PHP · Releases",
+    "url": "https://www.php.net/releases/feed.php",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "php-news",
+    "name": "PHP · News",
+    "url": "https://www.php.net/feed.atom",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "oracle-critical-patch-updates-mysql",
+    "name": "Oracle · Critical Patch Updates (MySQL)",
+    "url": "https://www.oracle.com/ocom/groups/public/@otn/documents/webcontent/rss-otn-sec.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "check-point-research",
+    "name": "Check Point · Research",
+    "url": "https://research.checkpoint.com/feed/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "check-point-blog",
+    "name": "Check Point · Blog",
+    "url": "https://blog.checkpoint.com/feed/",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "ubiquiti-community-releases-security-advisory-bu",
+    "name": "Ubiquiti · Community Releases (Security Advisory Bulletins)",
+    "url": "https://community.ui.com/rss/releases/Security-Advisory-Bulletins",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "microsoft-msrc-update-guide",
+    "name": "Microsoft · MSRC Update Guide",
+    "url": "https://api.msrc.microsoft.com/update-guide/rss",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "cisco-psirt",
+    "name": "Cisco · PSIRT",
+    "url": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "palo-alto-networks-security-advisories",
+    "name": "Palo Alto Networks · Security Advisories",
+    "url": "https://security.paloaltonetworks.com/rss.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "ubuntu-security-notices",
+    "name": "Ubuntu · Security Notices",
+    "url": "https://ubuntu.com/security/notices/rss.xml",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "debian-security-advisories",
+    "name": "Debian · Security Advisories",
+    "url": "https://www.debian.org/security/dsa",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "google-chrome-releases",
+    "name": "Google Chrome · Releases",
+    "url": "https://chromereleases.googleblog.com/feeds/posts/default",
+    "type": "rss",
+    "kind": "psirt",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "zero-day-initiative-published",
+    "name": "Zero Day Initiative · Published",
+    "url": "https://www.zerodayinitiative.com/rss/published/",
+    "type": "rss",
+    "kind": "vulndb",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "zero-day-initiative-upcoming",
+    "name": "Zero Day Initiative · Upcoming",
+    "url": "https://www.zerodayinitiative.com/rss/upcoming/",
+    "type": "rss",
+    "kind": "vulndb",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "exploit-db",
+    "name": "Exploit-DB",
+    "url": "https://www.exploit-db.com/rss.xml",
+    "type": "rss",
+    "kind": "vulndb",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "packet-storm-files",
+    "name": "Packet Storm · Files",
+    "url": "https://rss.packetstormsecurity.com/files/",
+    "type": "rss",
+    "kind": "vulndb",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "tenable-cve-feed",
+    "name": "Tenable · CVE Feed",
+    "url": "https://www.tenable.com/cve/feeds?sort=newest",
+    "type": "rss",
+    "kind": "vulndb",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "unit-42-palo-alto",
+    "name": "Unit 42 (Palo Alto)",
+    "url": "https://unit42.paloaltonetworks.com/feed/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "cisco-talos",
+    "name": "Cisco Talos",
+    "url": "https://blog.talosintelligence.com/rss/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "rapid7-blog",
+    "name": "Rapid7 · Blog",
+    "url": "https://www.rapid7.com/blog/rss/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "microsoft-security-blog",
+    "name": "Microsoft Security Blog",
+    "url": "https://www.microsoft.com/en-us/security/blog/feed/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "google-threat-intelligence-mandiant",
+    "name": "Google Threat Intelligence (Mandiant)",
+    "url": "https://cloud.google.com/blog/topics/threat-intelligence/rss/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "securelist-kaspersky",
+    "name": "Securelist (Kaspersky)",
+    "url": "https://securelist.com/feed/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "welivesecurity-eset-es",
+    "name": "WeLiveSecurity (ESET) ES",
+    "url": "https://www.welivesecurity.com/es/rss/feed/",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "una-al-d-a-hispasec-es",
+    "name": "Una al Día (Hispasec) ES",
+    "url": "https://unaaldia.hispasec.com/feed",
+    "type": "rss",
+    "kind": "research",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "the-hacker-news",
+    "name": "The Hacker News",
+    "url": "https://feeds.feedburner.com/TheHackersNews",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "bleepingcomputer",
+    "name": "BleepingComputer",
+    "url": "https://www.bleepingcomputer.com/feed/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "securityweek",
+    "name": "SecurityWeek",
+    "url": "https://www.securityweek.com/feed/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "dark-reading",
+    "name": "Dark Reading",
+    "url": "https://www.darkreading.com/rss.xml",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "krebs-on-security",
+    "name": "Krebs on Security",
+    "url": "https://krebsonsecurity.com/feed/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "the-record",
+    "name": "The Record",
+    "url": "https://therecord.media/feed",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "help-net-security",
+    "name": "Help Net Security",
+    "url": "https://www.helpnetsecurity.com/feed/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "security-affairs",
+    "name": "Security Affairs",
+    "url": "https://securityaffairs.com/feed",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "cybersecurity-dive",
+    "name": "Cybersecurity Dive",
+    "url": "https://www.cybersecuritydive.com/feeds/news/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "infosecurity-magazine",
+    "name": "Infosecurity Magazine",
+    "url": "https://www.infosecurity-magazine.com/rss/news/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "the-register-security",
+    "name": "The Register · Security",
+    "url": "https://www.theregister.com/security/headlines.atom",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "cyberscoop",
+    "name": "CyberScoop",
+    "url": "https://cyberscoop.com/feed/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "sc-media",
+    "name": "SC Media",
+    "url": "https://www.scmagazine.com/feed",
+    "type": "rss",
+    "kind": "news",
+    "enabled": true,
+    "verified": false
+  },
+  {
+    "id": "threatpost-archivo",
+    "name": "Threatpost (archivo)",
+    "url": "https://threatpost.com/feed/",
+    "type": "rss",
+    "kind": "news",
+    "enabled": false,
+    "verified": false
+  }
+]

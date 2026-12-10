@@ -1,0 +1,299 @@
+[
+  {
+    "id": "org",
+    "name": "Oriencoop (marca y dominio)",
+    "layer": 7,
+    "vendor": "org",
+    "keywords": [
+      "oriencoop",
+      "oriencoop.cl"
+    ],
+    "generic": false,
+    "nvd_keyword": "",
+    "active": true,
+    "no_nvd": true
+  },
+  {
+    "id": "ext",
+    "name": "Servicios externos",
+    "layer": 7,
+    "vendor": "sites",
+    "keywords": [],
+    "generic": false,
+    "nvd_keyword": "",
+    "active": true,
+    "no_nvd": true
+  },
+  {
+    "id": "vmware",
+    "name": "VMware (vSphere/NSX)",
+    "layer": 7,
+    "vendor": "vmware",
+    "keywords": [
+      "vmware",
+      "vsphere",
+      "vcenter",
+      "esxi",
+      "nsx",
+      "vmsa"
+    ],
+    "generic": false,
+    "nvd_keyword": "VMware",
+    "active": true
+  },
+  {
+    "id": "k8s",
+    "name": "Kubernetes (K8s)",
+    "layer": 7,
+    "vendor": "kubernetes",
+    "keywords": [
+      "kubernetes",
+      "k8s",
+      "kubelet",
+      "kube-apiserver",
+      "ingress-nginx"
+    ],
+    "generic": false,
+    "nvd_keyword": "Kubernetes",
+    "active": true
+  },
+  {
+    "id": "gcp",
+    "name": "Google Cloud (GCP)",
+    "layer": 7,
+    "vendor": "google",
+    "keywords": [
+      "google cloud",
+      "gcp",
+      "gke",
+      "compute engine",
+      "apigee",
+      "cloud run"
+    ],
+    "generic": false,
+    "nvd_keyword": "Google Cloud",
+    "active": true
+  },
+  {
+    "id": "docker",
+    "name": "Docker",
+    "layer": 7,
+    "vendor": "docker",
+    "keywords": [
+      "docker",
+      "moby",
+      "containerd",
+      "runc",
+      "buildkit"
+    ],
+    "generic": false,
+    "nvd_keyword": "Docker",
+    "active": true
+  },
+  {
+    "id": "php",
+    "name": "PHP",
+    "layer": 6,
+    "vendor": "php",
+    "keywords": [
+      "php"
+    ],
+    "generic": false,
+    "nvd_keyword": "PHP",
+    "active": true
+  },
+  {
+    "id": "mysql",
+    "name": "MySQL",
+    "layer": 6,
+    "vendor": "oracle",
+    "keywords": [
+      "mysql"
+    ],
+    "generic": false,
+    "nvd_keyword": "MySQL",
+    "active": true
+  },
+  {
+    "id": "html5",
+    "name": "HTML5",
+    "layer": 6,
+    "vendor": "web",
+    "keywords": [
+      "html5"
+    ],
+    "generic": false,
+    "nvd_keyword": "HTML5",
+    "active": true
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "layer": 6,
+    "vendor": "cloudflare",
+    "keywords": [
+      "cloudflare"
+    ],
+    "generic": false,
+    "nvd_keyword": "Cloudflare",
+    "active": true
+  },
+  {
+    "id": "css3",
+    "name": "CSS3",
+    "layer": 6,
+    "vendor": "web",
+    "keywords": [
+      "css3",
+      "css injection"
+    ],
+    "generic": false,
+    "nvd_keyword": "CSS",
+    "active": true
+  },
+  {
+    "id": "checkpoint",
+    "name": "Check Point",
+    "layer": 3,
+    "vendor": "checkpoint",
+    "keywords": [
+      "check point",
+      "checkpoint",
+      "gaia os",
+      "quantum security gateway"
+    ],
+    "generic": false,
+    "nvd_keyword": "Check Point",
+    "active": true
+  },
+  {
+    "id": "fgt-sdwan",
+    "name": "Fortinet SD-WAN",
+    "layer": 3,
+    "vendor": "fortinet",
+    "keywords": [
+      "sd-wan",
+      "sdwan",
+      "fortiextender"
+    ],
+    "generic": false,
+    "nvd_keyword": "FortiOS SD-WAN",
+    "active": true
+  },
+  {
+    "id": "fortigate",
+    "name": "Fortinet (FortiGate)",
+    "layer": 3,
+    "vendor": "fortinet",
+    "keywords": [
+      "fortigate",
+      "fortios",
+      "fortiproxy",
+      "fortimanager",
+      "fortianalyzer",
+      "fortigate ssl-vpn"
+    ],
+    "generic": false,
+    "nvd_keyword": "FortiOS",
+    "active": true
+  },
+  {
+    "id": "broadcom",
+    "name": "Broadcom",
+    "layer": 2,
+    "vendor": "broadcom",
+    "keywords": [
+      "broadcom",
+      "brocade",
+      "symantec"
+    ],
+    "generic": false,
+    "nvd_keyword": "Broadcom",
+    "active": true
+  },
+  {
+    "id": "intel",
+    "name": "Intel",
+    "layer": 2,
+    "vendor": "intel",
+    "keywords": [
+      "intel",
+      "intel-sa",
+      "intel-ta"
+    ],
+    "generic": false,
+    "nvd_keyword": "Intel",
+    "active": true
+  },
+  {
+    "id": "fortiswitch",
+    "name": "Fortinet (FortiSwitch)",
+    "layer": 2,
+    "vendor": "fortinet",
+    "keywords": [
+      "fortiswitch",
+      "fortiswitchmanager"
+    ],
+    "generic": false,
+    "nvd_keyword": "FortiSwitch",
+    "active": true
+  },
+  {
+    "id": "ubiquiti",
+    "name": "Ubiquiti",
+    "layer": 1,
+    "vendor": "ubiquiti",
+    "keywords": [
+      "ubiquiti",
+      "unifi",
+      "edgerouter",
+      "airmax",
+      "edgeswitch"
+    ],
+    "generic": false,
+    "nvd_keyword": "Ubiquiti",
+    "active": true
+  },
+  {
+    "id": "fortinet",
+    "name": "Fortinet",
+    "layer": 1,
+    "vendor": "fortinet",
+    "keywords": [
+      "fortinet",
+      "fortiguard",
+      "fg-ir"
+    ],
+    "generic": true,
+    "nvd_keyword": "Fortinet",
+    "active": true
+  },
+  {
+    "id": "fortiap",
+    "name": "Fortinet (FortiAP)",
+    "layer": 1,
+    "vendor": "fortinet",
+    "keywords": [
+      "fortiap",
+      "fortiwlc",
+      "fortiwlm"
+    ],
+    "generic": false,
+    "nvd_keyword": "FortiAP",
+    "active": true
+  },
+  {
+    "id": "forticlient",
+    "name": "Fortinet FortiClient",
+    "layer": 4,
+    "vendor": "fortinet",
+    "keywords": [
+      "forticlient",
+      "forticlientems",
+      "forticlient ems"
+    ],
+    "generic": false,
+    "nvd_keyword": "FortiClient",
+    "active": true
+  }
+]
