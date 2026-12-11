@@ -94,7 +94,8 @@ Wants=network-online.target
 User=$SVC_USER
 WorkingDirectory=$DIR
 EnvironmentFile=-$ENVF
-ExecStart=$(command -v python3) $DIR/server.py --host $HOST --port $PORT --interval $INTERVAL
+Environment=PYTHONUNBUFFERED=1
+ExecStart=$(command -v python3) -u $DIR/server.py --host $HOST --port $PORT --interval $INTERVAL
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
