@@ -63,8 +63,8 @@ main{flex:1;position:relative;background:radial-gradient(ellipse at 50% 45%,#0e1
 .svc .code.bad{background:#3a0f18;color:#ffb3c0;border-color:#7a1f33}.svc .code.na{background:#172430;color:var(--mute);border-color:#24394b}
 @media(max-width:700px){.svc{top:62px;right:8px;transform:none;width:min(230px,60%)}}
 .stats{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;background:#0a131ccc;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;overflow-x:auto;max-width:calc(100% - 28px)}
-.stats div{padding:8px 18px;text-align:center;border-right:1px solid var(--line);flex:none}
-.stats div:last-child{border:0}
+.stats button{padding:8px 18px;text-align:center;border:0;border-right:1px solid var(--line);flex:none;background:none;min-height:44px}
+.stats button:last-child{border-right:0}.stats button:hover{background:#ffffff0d}.stats button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .stats b{display:block;font:700 16px var(--mono)}.stats small{font:700 10.5px var(--mono);letter-spacing:.06em}
 #cards{position:absolute;inset:0;overflow:auto;padding:16px;display:none;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-content:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
@@ -103,7 +103,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#13a57f;color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 .scroll{overflow-x:auto}
-@media(max-width:700px){.app{padding:8px;gap:8px}.bar .chip{padding:6px 9px;font-size:12px}.stats div{padding:6px 10px}.rail{top:auto;bottom:80px;transform:none}}
+@media(max-width:700px){.app{padding:8px;gap:8px}.bar .chip{padding:6px 9px;font-size:12px}.stats button{padding:6px 10px}.rail{top:auto;bottom:80px;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -218,9 +218,9 @@ function render(){
   $('#status').innerHTML=`Monitoreando <b>${srcOn}</b> fuentes activas • <b>${reporting}</b> reportan alertas en tu stack`+
     (st.running?' • <b style="color:#8fd2ff">sincronizando…</b>':st.last?` • última sincronización ${esc(new Date(st.last).toLocaleString('es-CL'))}`:'');
   const c=s=>inStack.filter(a=>a.severity===s).length;
-  const items=[[c('critico'),'CRÍTICO',COL.critico],[c('alto'),'ALTO',COL.alto],[c('medio'),'MEDIO',COL.medio],[c('bajo'),'BAJO',COL.bajo],
-    [S.stack.filter(x=>x.active!==false).length,'STACK ACTIVO',COL.none],...(siteList().length?[[siteList().filter(x=>x.m&&x.m.up).length+'/'+siteList().length,'SERVICIOS HTTP',COL.none]]:[]),[srcOn,'FUENTES RSS',COL.none],[outStack().length,'OUTSTACK','#a99bff']];
-  $('#stats').innerHTML=items.map(([n,l,col])=>`<div><b>${n}</b><small style="color:${col}">${l}</small></div>`).join('');
+  const items=[[c('critico'),'CRÍTICO',COL.critico,'sev:critico'],[c('alto'),'ALTO',COL.alto,'sev:alto'],[c('medio'),'MEDIO',COL.medio,'sev:medio'],[c('bajo'),'BAJO',COL.bajo,'sev:bajo'],
+    [S.stack.filter(x=>x.active!==false).length,'STACK ACTIVO',COL.none,'stack'],...(siteList().length?[[siteList().filter(x=>x.m&&x.m.up).length+'/'+siteList().length,'SERVICIOS HTTP',COL.none,'sitios']]:[]),[srcOn,'FUENTES RSS',COL.none,'fuentes'],[outStack().length,'OUTSTACK','#a99bff','fuera']];
+  $('#stats').innerHTML=items.map(([n,l,col,m])=>`<button data-stat="${m}" title="Ver detalle"><b>${n}</b><small style="color:${col}">${l}</small></button>`).join('');
   $('#nCards').textContent=new Set(inStack.flatMap(a=>a.stack_ids)).size;
   buildNodes(); renderCards(); renderSvc();
 }
@@ -301,6 +301,15 @@ function modal(kind){
   }else if(kind==='fuera'){
     const o=outStack(); T.textContent=`Fuera de Stack (${o.length})`;
     B.innerHTML=`<p class="empty">Alertas de severidad ${esc(LBL[S.criteria.outstack_min_severity||'alto'])} o superior que no coinciden con ninguna tecnología de tu stack.</p>`+(o.map(alertHTML).join('')||'<p class="empty">Ninguna.</p>');
+  }else if(kind.startsWith('sev:')){
+    const lv=kind.slice(4),name=id=>(S.stack.find(s=>s.id===id)||{}).name||id;
+    const list=active().filter(a=>a.stack_ids.length&&a.severity===lv).sort((a,b)=>b.published.localeCompare(a.published));
+    T.textContent=`Alertas de severidad ${({critico:'crítica',alto:'alta',medio:'media',bajo:'baja'})[lv]} en tu stack (${list.length})`;
+    const by={};list.forEach(a=>a.stack_ids.forEach(id=>(by[id]=by[id]||[]).push(a)));
+    const resumen=Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([id,v])=>`<button class="mini" data-node="${esc(id)}">${esc(name(id))} · ${v.length}</button>`).join(' ');
+    B.innerHTML=list.length?`<div class="m" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${resumen}</div>`+list.map(a=>`<div class="m" style="margin-top:10px;font:600 10.5px var(--mono);color:var(--mute)">${a.stack_ids.map(id=>esc(name(id)).toUpperCase()).join(' · ')}</div>`+alertHTML(a)).join('')
+      :`<p class="empty">No hay alertas de nivel ${esc(LBL[lv])} en tu stack dentro de la ventana actual.</p>`;
+    B.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{dlg.close();openNode(b.dataset.node);});
   }else if(kind==='sitios'){
     const ss=S.source_status||{}, sites=S.sources.map((s,i)=>({s,i})).filter(o=>o.s.type==='site');
     T.textContent=`Sitios monitoreados (${sites.length})`;
@@ -390,6 +399,7 @@ function collectStack(){
 }
 dlg.addEventListener('close',()=>curModal=null);
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>modal(b.dataset.m));
+$('#stats').addEventListener('click',e=>{const b=e.target.closest('[data-stat]');if(b)modal(b.dataset.stat);});
 $('#sync').onclick=async()=>{try{await api('/api/sync',{});toast('Sincronización iniciada');S.sync={...S.sync,running:true};render();setTimeout(load,3000);}catch(e){toast('Error: '+e.message)}};
 
 /* ---------------- vistas ---------------- */
